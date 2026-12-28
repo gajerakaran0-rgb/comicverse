@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gajerakaran0-rgb.github.io/sitemap.xml
