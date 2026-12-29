@@ -69,6 +69,8 @@ article li{margin:.45em 0}.ideas li{padding-left:4px;margin:.7em 0}.ticks{list-s
 .watch .pg img{max-height:calc(100dvh - 120px);width:auto!important;max-width:100%;margin:auto}#pages .pg img{background:#fff}
 .watch .pg:has(img){background:none;border:0}
 @media(min-width:761px){.pages li:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 9px);justify-self:center}}
+@media(min-width:761px){.two:has(>.story:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}.two:has(>.story:nth-child(4):last-child) h3{font-size:20px}}
+.chart{max-width:none}.chart img{width:100%;height:auto;border:3px solid var(--k)}.story img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;object-position:50% 0}
 /* logo */
 .logo{line-height:0;display:block;padding:8px 0}.logo svg{height:44px;width:auto;overflow:visible}nav a.logo{line-height:0}
 .lg-ball{transform-origin:50px 47px;transition:transform .3s}.logo:hover .lg-ball{transform:rotate(-12deg) scale(1.06)}
