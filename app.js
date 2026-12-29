@@ -155,6 +155,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 });
 for(const id of['#q','#genre','#cost'])$(id)?.addEventListener('input',filter);
 // single-page preview: show one page at a time
-if(window.PREVIEW){const go=()=>{const id=location.hash.slice(1)||'home',ok=document.getElementById('p-'+id)?id:'home';$$('main>[id^="p-"]').forEach(s=>s.hidden=s.id!=='p-'+ok);$$('nav a').forEach(a=>a.getAttribute('href')==='#'+ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$$('dialog[open]').forEach(d=>d.close());scrollTo(0,0)};addEventListener('hashchange',go);go()}
+if(window.PREVIEW){document.addEventListener('click',e=>{const l=e.target.closest('.toc a');if(l){e.preventDefault();l.closest('[id^="p-"]').querySelector('[id="'+l.getAttribute('href').slice(1)+'"]').scrollIntoView({behavior:'smooth'})}});const go=()=>{const id=location.hash.slice(1)||'home',ok=document.getElementById('p-'+id)?id:'home';$$('main>[id^="p-"]').forEach(s=>s.hidden=s.id!=='p-'+ok);$$('nav a').forEach(a=>a.getAttribute('href')==='#'+ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$$('dialog[open]').forEach(d=>d.close());scrollTo(0,0)};addEventListener('hashchange',go);go()}
 mode(S.users.some(u=>u.hash)?'in':'up');render();
 }
