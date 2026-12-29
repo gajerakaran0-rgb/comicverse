@@ -53,7 +53,7 @@ const drawReader=()=>{const {c,watch,i}=R,ok=access(c),n=ok?c.panels.length:Math
  $('#rt').textContent=c.title;$('#pages').className=watch?'watch':'';$('#pages').innerHTML=watch?pg(i):Array.from({length:total},(_,k)=>pg(k)).join('');
  $('#mode').textContent=watch?'Show all':'Watch';$('#prev').hidden=$('#next').hidden=$('#play').hidden=!watch;$('#prev').disabled=!i;$('#next').disabled=i>=total-1;R.total=total;$('#play').textContent=timer?'Pause':'Play'};
 const stop=()=>{clearInterval(timer);timer=0};
-const play=()=>{stop();timer=setInterval(()=>{if(R.i<R.total-1)R.i++;if(R.i>=R.total-1)stop();drawReader()},3500)};
+const play=()=>{stop();timer=setInterval(()=>{if(R.i<R.total-1)R.i++;if(R.i>=R.total-1)stop();drawReader()},R.c.full?12000:3500)};
 const openReader=(id,watch)=>{R={c:find(id),watch,i:0};stop();if(watch)play();drawReader();if(!$('#reader').open)$('#reader').showModal()};
 const step=d=>{stop();R.i=Math.max(0,Math.min(R.total-1,R.i+d));drawReader()};
 $('#mode').onclick=()=>openReader(R.c.id,!R.watch);$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);

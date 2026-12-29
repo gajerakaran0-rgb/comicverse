@@ -63,6 +63,12 @@ nav a:not(.logo){position:relative}nav a:not(.logo)::after{content:"";position:a
 /* guides */
 .mini{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:18px 0}.mini li{border:3px solid var(--k)}.mini svg{width:100%}
 article li{margin:.45em 0}.ideas li{padding-left:4px;margin:.7em 0}.ticks{list-style:none;padding:0}.ticks li{padding-left:34px;position:relative}.ticks li::before{content:"";position:absolute;left:0;top:.2em;width:18px;height:18px;border:2.5px solid var(--k)}article h3{margin-top:1.2em}article .note{margin:22px 0}article .note a.btn{color:var(--k)}
+/* full comic pages */
+.pages{list-style:none;padding:0;margin:22px auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:1100px}.pages li{border:1px solid #b9bfcd;box-shadow:0 6px 24px #0002}.pages img{width:100%}
+@media(max-width:760px){.pages{grid-template-columns:1fr}}
+.watch .pg img{max-height:calc(100dvh - 120px);width:auto!important;max-width:100%;margin:auto}#pages .pg img{background:#fff}
+.watch .pg:has(img){background:none;border:0}
+@media(min-width:761px){.pages li:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 9px);justify-self:center}}
 /* logo */
 .logo{line-height:0;display:block;padding:8px 0}.logo svg{height:44px;width:auto;overflow:visible}nav a.logo{line-height:0}
 .lg-ball{transform-origin:50px 47px;transition:transform .3s}.logo:hover .lg-ball{transform:rotate(-12deg) scale(1.06)}
