@@ -118,3 +118,35 @@ aside{display:grid;gap:26px;position:sticky;top:20px;max-height:calc(100dvh - 40
 @keyframes i-out{to{transform:scale(1.7);opacity:0}}
 @keyframes i-left{to{transform:translateX(-72%)}}@keyframes i-right{to{transform:translateX(72%)}}
 @keyframes i-end{to{visibility:hidden;pointer-events:none}}@keyframes i-free{to{overflow:visible}}
+/* ---------- real comic book look ---------- */
+:root{--ye:#ffe14a;--news:#e3f4f6}
+/* story captions */
+.tag{display:inline-block;background:var(--ye);color:var(--k);border:3px solid var(--k);padding:5px 14px 6px;margin:0 0 12px;font:italic 700 17px/1.2 "Comic Neue","Comic Sans MS",sans-serif;text-transform:uppercase;box-shadow:4px 4px 0 #10131c;transform:rotate(-1deg)}
+.hero .tag,.k .tag{box-shadow:4px 4px 0 var(--o)}
+/* printed dots */
+main .band{background-image:radial-gradient(#10131c12 1.6px,transparent 1.8px);background-size:14px 14px}main .band.soft,.split.soft{background-color:var(--news);background-image:radial-gradient(#17a3a83d 2.2px,transparent 2.4px);background-size:15px 15px}main .band.k{background-image:radial-gradient(#ffffff14 1.8px,transparent 2px)}main .band.free{background-image:radial-gradient(#ff9d0059 3px,transparent 3.2px);background-size:18px 18px}
+/* slanted panel edges between sections */
+@media(min-width:761px){#p-home>.band.k,body.home main>.band.k,#p-home>.free,body.home main>.free{--c:44px;clip-path:polygon(0 var(--c),100% 0,100% calc(100% - var(--c)),0 100%);padding-block:calc(clamp(30px,4vw,60px) + 34px);margin-block:-22px;position:relative;z-index:1}#p-home>.free,body.home main>.free{clip-path:polygon(0 0,100% var(--c),100% 100%,0 calc(100% - var(--c)))}}
+.split{border-block:6px solid var(--k)}.split .pic{border-inline:6px solid var(--k)}
+/* covers on the shelf */
+.card{position:relative}.card>a,.card>button.cv{box-shadow:0 0 0 3px var(--k),5px 5px 0 3px #10131c2e}.card>a::before{content:"";position:absolute;z-index:1;inset:0 auto 0 0;width:7%;background:linear-gradient(90deg,#0005,#fff5 45%,transparent);pointer-events:none}
+.new{position:absolute;z-index:3;right:-14px;top:74px;width:74px;height:74px;display:grid;place-items:center;background:var(--o);color:#fff;font:400 19px Anton,Impact,sans-serif;-webkit-text-stroke:4px var(--k);paint-order:stroke;clip-path:polygon(50% 0,61% 17%,79% 7%,80% 27%,100% 30%,88% 47%,100% 64%,80% 68%,80% 90%,62% 80%,50% 100%,39% 80%,20% 91%,20% 69%,0 65%,12% 48%,0 31%,20% 27%,21% 8%,39% 17%);transform:rotate(12deg);pointer-events:none}
+/* character panels */
+.cast{gap:26px 14px}.cast .fr{display:block;background:#fff;padding:6px;clip-path:polygon(9% 0,100% 0,91% 100%,0 100%);transition:transform .2s}.band:not(.k) .cast .fr{background:var(--k)}.cast a:nth-child(even) .fr{clip-path:polygon(0 0,91% 0,100% 100%,9% 100%)}.cast .fr img{border:0;clip-path:inherit}
+.cast h3{background:var(--ye);border:3px solid var(--k);clip-path:none;font:italic 700 18px/1.15 "Comic Neue","Comic Sans MS",sans-serif;text-transform:uppercase;margin:-22px 0 0 8px;transform:rotate(-1.5deg);padding:6px 12px}
+@media(hover:hover){.cast a:hover img{transform:none;box-shadow:none}.cast a:hover .fr{transform:scale(1.05) rotate(-1.5deg)}}
+/* questions as speech */
+.faq>div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:24px;align-items:end}.faq .who-asks{width:86px;height:86px;border:4px solid var(--k);background:#fff}.say{position:relative;background:#fff;border:4px solid var(--k);border-radius:26px;padding:16px 22px}.say::before{content:"";position:absolute;left:-27px;bottom:20px;border:14px solid transparent;border-right-color:var(--k);border-left:0;border-right-width:26px}.say::after{content:"";position:absolute;left:-17px;bottom:23px;border:11px solid transparent;border-right-color:#fff;border-left:0;border-right-width:20px}.say p{margin:.3em 0 0}
+/* guides look like panels */
+.story>a{border:4px solid var(--k)}.chart img{box-shadow:7px 7px 0 #10131c2e}
+/* turning pages */
+#reader.wide{width:calc(100vw - 16px)}#reader.wide #pages.book{display:grid;place-items:center;padding:6px 16px 16px}
+.bk{position:relative;width:min(100%,calc((100dvh - 128px)*4/3));aspect-ratio:4/3;display:grid;grid-template-columns:1fr 1fr;perspective:2600px}
+.side,.leaf>div{position:relative;background:#fff;overflow:hidden}.side.none{background:none}.side>svg,.side>img,.leaf svg,.leaf img{width:100%;height:100%;display:block;object-fit:contain;background:#fff}
+.side.L:not(.none)::after,.leaf.back .front::after,.leaf.fwd .rear::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,#0006,#0000 9%);pointer-events:none}.side.R:not(.none)::after,.leaf.fwd .front::after,.leaf.back .rear::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0006,#0000 9%);pointer-events:none}
+.leaf{position:absolute;top:0;bottom:0;width:50%;transform-style:preserve-3d;z-index:2}.leaf.fwd{right:0;transform-origin:left center}.leaf.back{left:0;transform-origin:right center}.leaf>div{position:absolute;inset:0;backface-visibility:hidden}.leaf>.rear{transform:rotateY(180deg)}
+.fin,.side .lock{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;text-align:center;gap:8px;padding:30px;background:var(--ye)!important;color:var(--k);max-width:none!important}.fin h2{font-size:52px}.side .lock .row{justify-content:center}
+button.edge{position:absolute;z-index:3;top:0;bottom:0;width:14%;padding:0;background:none!important;box-shadow:none!important;clip-path:none;transform:none!important}button.edge.L{left:0}button.edge.R{right:0}
+@media(hover:hover){button.edge.R:hover{background:linear-gradient(270deg,#0004,transparent)!important}button.edge.L:hover{background:linear-gradient(90deg,#0004,transparent)!important}}
+.pow{position:fixed;z-index:120;pointer-events:none;font:400 46px Anton,Impact,sans-serif;color:var(--ye);-webkit-text-stroke:9px var(--k);paint-order:stroke;transform:translate(-50%,-50%);animation:pow .6s cubic-bezier(.2,1.5,.4,1) both}@keyframes pow{0%{transform:translate(-50%,-50%) scale(.2) rotate(-20deg);opacity:0}35%{transform:translate(-50%,-70%) scale(1.15) rotate(-9deg);opacity:1}70%{transform:translate(-50%,-80%) scale(1) rotate(-7deg);opacity:1}100%{transform:translate(-50%,-110%) scale(.95) rotate(-5deg);opacity:0}}
+@media(max-width:760px){.new{right:-8px;top:62px;width:62px;height:62px;font-size:16px}.faq>div{grid-template-columns:62px minmax(0,1fr);gap:22px}.faq .who-asks{width:62px;height:62px}.say{padding:13px 16px}.cast{gap:22px 6px}.cast h3{font-size:15px;margin-left:0}.tag{font-size:15px}.split .pic{border-inline:0}}

@@ -47,18 +47,72 @@ const filter=()=>{const q=($('#q')?.value||'').toLowerCase().trim(),g=$('#genre'
 
 // ---- reader ----
 let R={},timer;
-const drawReader=()=>{const {c,watch,i}=R,ok=access(c),n=ok?c.panels.length:Math.min(c.preview||1,c.panels.length);
+// ---- comic book view: two pages side by side, and pages that turn ----
+const canBook=c=>c.full&&innerWidth>=900;
+const face=(f,c)=>f==='cover'?c.cover:f==='lock'?R.lock:f==='end'?`<div class="fin"><h2>The end</h2><p>Thank you for reading ${esc(c.title)}.</p><button class="m" data-read="${nextOf(c).id}">Read ${esc(nextOf(c).title)}</button></div>`:f===''?'':pageHTML(c,c.panels[f],f);
+const nextOf=c=>{const a=window.CATALOG;return a[(a.findIndex(x=>x.id===c.id)+1)%a.length]};
+const side=(f,c,k)=>`<div class="side ${k}${f===''?' none':''}">${face(f,c)}</div>`;
+const drawBook=()=>{const {c}=R,ok=access(c),n=ok?c.panels.length:Math.min(c.preview||1,c.panels.length);
+ const f=['','cover',...Array.from({length:n},(_,k)=>k)];if(!ok)f.push('lock');f.push('end');if(f.length%2)f.push('');
+ R.f=f;R.spreads=f.length/2;R.s=Math.min(R.s||0,R.spreads-1);
+ $('#rt').textContent=c.title;$('#reader').classList.add('wide');$('#pages').className='book';
+ $('#pages').innerHTML=`<div class="bk">${side(f[2*R.s],c,'L')}${side(f[2*R.s+1],c,'R')}<button class="edge L" aria-label="Previous pages" ${R.s?'':'hidden'}></button><button class="edge R" aria-label="Next pages" ${R.s<R.spreads-1?'':'hidden'}></button></div>`;
+ $('#mode').textContent='Show as a list';$('#prev').hidden=$('#next').hidden=false;$('#play').hidden=true;$('#prev').disabled=!R.s;$('#next').disabled=R.s>=R.spreads-1};
+const turn=d=>{const to=R.s+d;if(R.busy||to<0||to>=R.spreads)return;const {c,f,s}=R;
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){R.s=to;return drawBook()}
+ R.busy=true;const bk=$('#pages .bk'),L=bk.querySelector('.side.L'),Rt=bk.querySelector('.side.R'),fwd=d>0;
+ const leaf=document.createElement('div');leaf.className='leaf '+(fwd?'fwd':'back');
+ leaf.innerHTML=`<div class="front">${face(f[fwd?2*s+1:2*s],c)}</div><div class="rear">${face(f[fwd?2*s+2:2*s-1],c)}</div>`;
+ const under=fwd?Rt:L,nf=f[fwd?2*to+1:2*to];under.innerHTML=face(nf,c);under.classList.toggle('none',nf==='');bk.append(leaf);
+ leaf.animate([{transform:'rotateY(0)'},{transform:`rotateY(${fwd?-180:180}deg)`}],{duration:750,easing:'cubic-bezier(.45,.05,.35,1)',fill:'forwards'}).finished.finally(()=>{R.busy=false;if($('#pages').className==='book'&&R.c===c){R.s=to;drawBook()}})};
+$('#pages').addEventListener('click',e=>{const b=e.target.closest('.edge');if(b)turn(b.classList.contains('R')?1:-1)});
+
+// ---- POW! ----
+{const W=['POW!','ZAP!','BAM!','WOW!','ZOOM!'];let k=0;
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)// ---- homepage slideshow: changes every 3 seconds ----
+if($('#slides')){
+ const EVERY=3000,box=$('#slides'),sl=[...box.children],car=$('#car');
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ let at=0,tm=0,seen=true,over=false,touch=false,hold=document.documentElement.classList.contains('intro'),st;
+ const mark=()=>sl.forEach((s,i)=>s.inert=i!==at);
+ const snap=()=>box.scrollTo({left:at*box.clientWidth,behavior:'instant'});
+ const goTo=i=>{const n=(i+sl.length)%sl.length,far=Math.abs(n-at)>1;at=n;mark();box.scrollTo({left:n*box.clientWidth,behavior:still||far?'instant':'smooth'})};
+ const tick=()=>{clearInterval(tm);tm=!still&&!hold&&seen&&!over&&!touch?setInterval(()=>{if(!document.hidden&&!$('dialog[open]'))goTo(at+1)},EVERY):0};
+ box.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const n=Math.round(box.scrollLeft/(box.clientWidth||1));if(box.clientWidth&&n!==at){at=n;mark();tick()}},120)});
+ // wait while someone is swiping, pointing at a slide or using the keyboard on it
+ box.addEventListener('touchstart',()=>{touch=true;tick()},{passive:true});
+ for(const t of['touchend','touchcancel'])box.addEventListener(t,()=>{touch=false;tick()});
+ car.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){over=true;tick()}});
+ car.addEventListener('pointerleave',()=>{over=false;tick()});
+ car.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')){over=true;tick()}});
+ car.addEventListener('focusout',()=>{over=car.matches(':hover');tick()});
+ car.addEventListener('keydown',e=>{if(e.key==='ArrowRight')goTo(at+1);else if(e.key==='ArrowLeft')goTo(at-1)});
+ addEventListener('resize',snap);
+ const io=new IntersectionObserver(x=>{const was=seen;seen=x[0].isIntersecting;if(seen&&!was)snap();tick()},{threshold:.3});
+ io.observe(car);
+ addEventListener('intro-done',()=>{hold=false;tick()});
+ mark();tick();
+}
+
+// ---- opening animation: remove it when finished, or as soon as someone clicks or presses a key ----
+{const r=document.documentElement,n=$('#intro');
+ if(n){const done=()=>{r.classList.remove('intro');n.remove();removeEventListener('keydown',done);dispatchEvent(new Event('intro-done'))};
+  if(r.classList.contains('intro')){setTimeout(done,2600);n.onclick=done;addEventListener('keydown',done)}else n.remove()}}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button.m,.btn.m,.logo');if(!b||!e.clientX)return;const p=document.createElement('div');p.className='pow';p.setAttribute('aria-hidden','true');p.textContent=W[k++%W.length];p.style.left=e.clientX+'px';p.style.top=e.clientY+'px';($('dialog[open]')||document.body).append(p);setTimeout(()=>p.remove(),620)})}
+
+const drawReader=()=>{$('#reader').classList.remove('wide');const {c,watch,i}=R,ok=access(c),n=ok?c.panels.length:Math.min(c.preview||1,c.panels.length);
  const lock=`<div class="pg lock"><h2>Keep reading</h2><p>The preview ends here. The full comic has ${c.panels.length} pages.</p><div class="row" style="justify-content:center">${c.rent?`<button data-rent="${c.id}">Rent ${money(c.rent)}</button>`:''}${c.buy?`<button class="m" data-buy="${c.id}">Buy ${money(c.buy)}</button>`:''}</div></div>`;
- const pg=k=>k<n?`<div class="pg">${pageHTML(c,c.panels[k],k)}</div>`:lock,total=ok?n:n+1;
+ R.lock=lock;if(R.book)return drawBook();const pg=k=>k<n?`<div class="pg">${pageHTML(c,c.panels[k],k)}</div>`:lock,total=ok?n:n+1;
  $('#rt').textContent=c.title;$('#pages').className=watch?'watch':'';$('#pages').innerHTML=watch?pg(i):Array.from({length:total},(_,k)=>pg(k)).join('');
- $('#mode').textContent=watch?'Show all':'Watch';$('#prev').hidden=$('#next').hidden=$('#play').hidden=!watch;$('#prev').disabled=!i;$('#next').disabled=i>=total-1;R.total=total;$('#play').textContent=timer?'Pause':'Play'};
+ $('#mode').textContent=canBook(c)?'Open as a book':watch?'Show all':'Watch';$('#prev').hidden=$('#next').hidden=$('#play').hidden=!watch;$('#prev').disabled=!i;$('#next').disabled=i>=total-1;R.total=total;$('#play').textContent=timer?'Pause':'Play'};
 const stop=()=>{clearInterval(timer);timer=0};
 const play=()=>{stop();timer=setInterval(()=>{if(R.i<R.total-1)R.i++;if(R.i>=R.total-1)stop();drawReader()},R.c.full?12000:3500)};
-const openReader=(id,watch)=>{R={c:find(id),watch,i:0};stop();if(watch)play();drawReader();if(!$('#reader').open)$('#reader').showModal()};
-const step=d=>{stop();R.i=Math.max(0,Math.min(R.total-1,R.i+d));drawReader()};
-$('#mode').onclick=()=>openReader(R.c.id,!R.watch);$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+const openReader=(id,watch)=>{const c=find(id);R={c,watch,i:0,s:0,book:canBook(c)&&!watch};stop();if(watch)play();drawReader();if(!$('#reader').open)$('#reader').showModal()};
+const step=d=>{if(R.book)return turn(d);stop();R.i=Math.max(0,Math.min(R.total-1,R.i+d));drawReader()};
+$('#mode').onclick=()=>{if(!canBook(R.c))return openReader(R.c.id,!R.watch);stop();R.watch=false;R.book=!R.book;drawReader()};$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 $('#play').onclick=()=>{if(timer)stop();else{if(R.i>=R.total-1)R.i=0;play()}drawReader()};
-$('#reader').addEventListener('close',stop);$('#reader').addEventListener('keydown',e=>{if(!R.watch)return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+$('#reader').addEventListener('close',stop);document.addEventListener('keydown',e=>{if(!$('#reader').open||$('#checkout').open||$('#signin').open||(!R.watch&&!R.book))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 
 // ---- checkout ----
 let pend;
@@ -113,36 +167,6 @@ if(F){
   const was=editing;reset();render();toast(was?'Changes saved':'Published. It is now on the comics page.')};
 }
 const edit=id=>{const c=find(id);editing=id;files=[...c.panels];for(const k of['title','genre','blurb','rent','buy'])$('#s-'+k).value=c[k];$('#s-rights').checked=true;$('#s-go').textContent='Save changes';$('#s-cancel').hidden=false;$('#s-h').textContent='Edit '+c.title;thumbs();F.scrollIntoView({behavior:'smooth'})};
-
-// ---- homepage slideshow: changes every 3 seconds ----
-if($('#slides')){
- const EVERY=3000,box=$('#slides'),sl=[...box.children],car=$('#car');
- const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
- let at=0,tm=0,seen=true,over=false,touch=false,hold=document.documentElement.classList.contains('intro'),st;
- const mark=()=>sl.forEach((s,i)=>s.inert=i!==at);
- const snap=()=>box.scrollTo({left:at*box.clientWidth,behavior:'instant'});
- const goTo=i=>{const n=(i+sl.length)%sl.length,far=Math.abs(n-at)>1;at=n;mark();box.scrollTo({left:n*box.clientWidth,behavior:still||far?'instant':'smooth'})};
- const tick=()=>{clearInterval(tm);tm=!still&&!hold&&seen&&!over&&!touch?setInterval(()=>{if(!document.hidden&&!$('dialog[open]'))goTo(at+1)},EVERY):0};
- box.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const n=Math.round(box.scrollLeft/(box.clientWidth||1));if(box.clientWidth&&n!==at){at=n;mark();tick()}},120)});
- // wait while someone is swiping, pointing at a slide or using the keyboard on it
- box.addEventListener('touchstart',()=>{touch=true;tick()},{passive:true});
- for(const t of['touchend','touchcancel'])box.addEventListener(t,()=>{touch=false;tick()});
- car.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){over=true;tick()}});
- car.addEventListener('pointerleave',()=>{over=false;tick()});
- car.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')){over=true;tick()}});
- car.addEventListener('focusout',()=>{over=car.matches(':hover');tick()});
- car.addEventListener('keydown',e=>{if(e.key==='ArrowRight')goTo(at+1);else if(e.key==='ArrowLeft')goTo(at-1)});
- addEventListener('resize',snap);
- const io=new IntersectionObserver(x=>{const was=seen;seen=x[0].isIntersecting;if(seen&&!was)snap();tick()},{threshold:.3});
- io.observe(car);
- addEventListener('intro-done',()=>{hold=false;tick()});
- mark();tick();
-}
-
-// ---- opening animation: remove it when finished, or as soon as someone clicks or presses a key ----
-{const r=document.documentElement,n=$('#intro');
- if(n){const done=()=>{r.classList.remove('intro');n.remove();removeEventListener('keydown',done);dispatchEvent(new Event('intro-done'))};
-  if(r.classList.contains('intro')){setTimeout(done,2600);n.onclick=done;addEventListener('keydown',done)}else n.remove()}}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.read)openReader(d.read,false);else if(d.watch)openReader(d.watch,true);else if(d.buy)checkout(d.buy,'buy');else if(d.rent)checkout(d.rent,'rent');
