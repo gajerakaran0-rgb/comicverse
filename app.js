@@ -100,6 +100,17 @@ if($('#slides')){
  if(n){const done=()=>{r.classList.remove('intro');n.remove();removeEventListener('keydown',done);dispatchEvent(new Event('intro-done'))};
   if(r.classList.contains('intro')){setTimeout(done,2600);n.onclick=done;addEventListener('keydown',done)}else n.remove()}}
 
+// ---- menu: hides 3.5 seconds after you start scrolling down, returns as soon as you scroll up ----
+{const bar=$('body>header'),WAIT=3500,TOP=80;let last=scrollY,t=0;
+ const busy=()=>bar.matches(':hover')||!!bar.querySelector(':focus-visible');
+ const show=()=>bar.classList.remove('away');
+ const hide=()=>{t=0;if(scrollY<=TOP)return;if(busy())return later();bar.classList.add('away')};
+ const later=()=>{t=setTimeout(hide,WAIT)};
+ addEventListener('scroll',()=>{const y=Math.max(0,scrollY),d=y-last;if(Math.abs(d)<4&&y>TOP)return;last=y;
+  if(y<=TOP){clearTimeout(t);t=0;return show()}
+  if(d<0){show();clearTimeout(t);later()}else if(!t&&!bar.classList.contains('away'))later()},{passive:true});
+ bar.addEventListener('focusin',show)}
+
 document.addEventListener('click',e=>{const b=e.target.closest('button.m,.btn.m,.logo');if(!b||!e.clientX)return;const p=document.createElement('div');p.className='pow';p.setAttribute('aria-hidden','true');p.textContent=W[k++%W.length];p.style.left=e.clientX+'px';p.style.top=e.clientY+'px';($('dialog[open]')||document.body).append(p);setTimeout(()=>p.remove(),620)})}
 
 const drawReader=()=>{$('#reader').classList.remove('wide');const {c,watch,i}=R,ok=access(c),n=ok?c.panels.length:Math.min(c.preview||1,c.panels.length);
