@@ -102,7 +102,7 @@ if($('#slides')){
 
 // ---- menu: hides 3.5 seconds after you start scrolling down, returns as soon as you scroll up ----
 {const bar=$('body>header'),WAIT=3500,TOP=80;let last=scrollY,t=0;
- const busy=()=>bar.matches(':hover')||!!bar.querySelector(':focus-visible');
+ const busy=()=>bar.classList.contains('on')||bar.matches(':hover')||!!bar.querySelector(':focus-visible');
  const show=()=>bar.classList.remove('away');
  const hide=()=>{t=0;if(scrollY<=TOP)return;if(busy())return later();bar.classList.add('away')};
  const later=()=>{t=setTimeout(hide,WAIT)};
@@ -110,6 +110,14 @@ if($('#slides')){
   if(y<=TOP){clearTimeout(t);t=0;return show()}
   if(d<0){show();clearTimeout(t);later()}else if(!t&&!bar.classList.contains('away'))later()},{passive:true});
  bar.addEventListener('focusin',show)}
+
+// ---- menu button on small screens ----
+{const bar=$('body>header'),nav=bar.querySelector('nav'),b=document.createElement('button');b.id='menu';b.type='button';
+ const set=o=>{bar.classList.toggle('on',o);b.setAttribute('aria-expanded',o);b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${o?'M5 5L19 19M19 5L5 19':'M3 6H21M3 12H21M3 18H21'}" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>${o?'Close':'Menu'}`};
+ set(false);nav.querySelector('.logo').after(b);document.documentElement.classList.add('js');
+ b.onclick=()=>set(!bar.classList.contains('on'));nav.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bar.classList.contains('on')){set(false);b.focus()}});
+ document.addEventListener('click',e=>{if(!bar.contains(e.target))set(false)})}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button.m,.btn.m,.logo');if(!b||!e.clientX)return;const p=document.createElement('div');p.className='pow';p.setAttribute('aria-hidden','true');p.textContent=W[k++%W.length];p.style.left=e.clientX+'px';p.style.top=e.clientY+'px';($('dialog[open]')||document.body).append(p);setTimeout(()=>p.remove(),620)})}
 
